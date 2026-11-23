@@ -36,3 +36,9 @@ The following table will help you understand the changes to the favicon files:
 {: .prompt-info }
 
 The next time you build the site, the favicon will be replaced with a customized edition.
+
+## Serving Remotely
+
+Alternatively, you may serve the favicons from your configured CDN. Upload the image files to a directory on your CDN and then configure `favicons` in your `_config.yml` file. This is beneficial if you want to use your favicon as your avatar.
+
+N.B. if using as a gem make sure it is included as a plugin
