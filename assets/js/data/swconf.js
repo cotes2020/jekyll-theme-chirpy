@@ -34,6 +34,12 @@ const swconf = {
           {%- assign deny_urls = deny_urls | append: 'utteranc\.es::' -%}
         {%- when 'giscus' -%}
           {%- assign deny_urls = deny_urls | append: 'giscus\.app::' -%}
+        {%- when 'waline' -%}
+          {%- assign waline_host = site.comments.waline.server_url | split: '://' | last | split: '/' | first -%}
+          {%- if waline_host -%}
+            {%- assign waline_host = waline_host | replace: '.', '\.' -%}
+            {%- assign deny_urls = deny_urls | append: waline_host | append: '::' -%}
+          {%- endif -%}
       {%- endcase -%}
     {%- endif -%}
 

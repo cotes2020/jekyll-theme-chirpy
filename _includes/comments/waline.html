@@ -1,0 +1,104 @@
+<!-- https://waline.js.org/ -->
+{%- assign waline = site.comments.waline -%}
+{%- if waline.server_url -%}
+  {%- comment -%} Waline is always loaded from a 3rd-party CDN, so its URLs live in `_data/origin/cors.yml`. {%- endcomment -%}
+  {%- assign waline_assets = site.data.origin['cors'].waline -%}
+  {%- assign waline_pkg_url = 'https://cdn.jsdelivr.net/npm/@waline/client@3/dist' -%}
+  {%- assign waline_cdn = waline.cdn | default: 'jsdelivr' -%}
+
+  {%- case waline_cdn -%}
+    {%- when 'unpkg' -%}
+      {%- assign waline_css = waline_assets.css | replace: 'https://cdn.jsdelivr.net/npm', 'https://unpkg.com' -%}
+      {%- assign waline_js = waline_assets.js | replace: 'https://cdn.jsdelivr.net/npm', 'https://unpkg.com' -%}
+    {%- when 'jsdelivr' -%}
+      {%- assign waline_css = waline_assets.css -%}
+      {%- assign waline_js = waline_assets.js -%}
+    {%- else -%}
+      {%- comment -%} A custom base URL, i.e. the directory that contains `waline.css` and `waline.js`. {%- endcomment -%}
+      {%- assign waline_css = waline_assets.css | replace: waline_pkg_url, waline_cdn -%}
+      {%- assign waline_js = waline_assets.js | replace: waline_pkg_url, waline_cdn -%}
+  {%- endcase %}
+
+<noscript>
+  <p class="waline-noscript">Comments require JavaScript.</p>
+</noscript>
+
+<link rel="stylesheet" href="{{ waline_css }}">
+
+<script type="module">
+  (function () {
+    const footer = document.querySelector('footer');
+    if (!footer) return;
+
+    /* ---------------- config ---------------- */
+
+    const walineConfig = {
+      el: null, /* assigned below */
+      serverURL: {{ waline.server_url | jsonify }},
+      /* Chirpy 7.x signals dark mode via `data-bs-theme` on <html>. */
+      dark: {{ waline.dark | default: 'html[data-bs-theme="dark"]' | jsonify }},
+      lang: {{ waline.lang | default: 'en-US' | jsonify }},
+      {%- if waline.emoji %}
+      emoji: {{ waline.emoji | jsonify }},
+      {%- endif %}
+      {%- if waline.meta %}
+      meta: {{ waline.meta | jsonify }},
+      {%- endif %}
+      {%- if waline.required_meta %}
+      requiredMeta: {{ waline.required_meta | jsonify }},
+      {%- endif %}
+      {%- if waline.login %}
+      login: {{ waline.login | jsonify }},
+      {%- endif %}
+      {%- comment -%} false hides the image button and disables uploads {%- endcomment -%}
+      imageUploader: {{ waline.image_uploader | default: false | jsonify }},
+      {%- if waline.locale.placeholder %}
+      locale: {
+        placeholder: {{ waline.locale.placeholder | jsonify }}
+      },
+      {%- endif %}
+      pageview: {{ waline.pageview | default: false | jsonify }}
+    };
+
+    /* ---------------- dom ---------------- */
+
+    const wrapper = document.createElement('div');
+    wrapper.id = 'comments-wrapper';
+
+    const walineBox = document.createElement('div');
+    walineBox.id = 'waline';
+    walineConfig.el = walineBox;
+
+    footer.insertAdjacentElement('beforebegin', wrapper);
+    wrapper.appendChild(walineBox);
+
+    /* ---------------- waline ---------------- */
+
+    const walineUrl = {{ waline_js | jsonify }};
+    let loaded = false;
+
+    function loadWaline() {
+      if (loaded) return;
+      loaded = true;
+
+      import(walineUrl)
+        .then((m) => m.init(walineConfig))
+        .catch(() => { /* stay silent on load failure */ });
+    }
+
+    /* ---------------- lazy load ---------------- */
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          observer.disconnect();
+          loadWaline();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+
+    observer.observe(wrapper);
+  })();
+</script>
+{%- endif -%}

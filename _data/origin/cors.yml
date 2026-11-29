@@ -55,3 +55,7 @@ clipboard:
 
 mathjax:
   js: https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js
+
+waline:
+  css: https://cdn.jsdelivr.net/npm/@waline/client@3/dist/waline.css
+  js: https://cdn.jsdelivr.net/npm/@waline/client@3/dist/waline.js
