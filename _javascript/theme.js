@@ -76,9 +76,12 @@ class Theme {
 
   static eventId = 'theme-updated';
 
-  /** @returns {string} Resolved theme, falling back to the system preference. */
+  /** @returns {string} Resolved theme: the stored theme, the system preference, or the site's fixed theme. */
   static get resolvedTheme() {
-    return this.#storedTheme || this.#systemTheme;
+    return (
+      this.#storedTheme ||
+      (this.isToggleable ? this.#systemTheme : this.#domTheme)
+    );
   }
 
   /** @returns {boolean} Whether the theme is determined by the system preference. */
