@@ -130,6 +130,8 @@
 }
 
 %sup-fn-target {
+  scroll-margin-top: 3.5rem;
+
   &:target {
     background-color: var(--footnote-target-bg);
     width: -moz-fit-content;
