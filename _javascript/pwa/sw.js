@@ -1,7 +1,7 @@
 importScripts('./assets/js/data/swconf.js');
 
 const purge = swconf.purge;
-const denyRegexes = swconf.denyUrls.map((regex) => new RegExp(regex));
+const denyRegexes = (swconf.denyUrls ?? []).map((regex) => new RegExp(regex));
 
 function verifyUrl(url) {
   const requestUrl = new URL(url);
